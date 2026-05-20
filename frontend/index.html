@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <section id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-copy">
+                <div class="brand-row">
+                    <div class="brand-mark">L</div>
+                    <div>
+                        <h1>Library Management System</h1>
+                        <p>Java backend, MySQL database, modern web dashboard</p>
+                    </div>
+                </div>
+                <div class="demo-box">
+                    <strong>Demo Accounts</strong>
+                    <span>Admin: admin@library.com / admin123</span>
+                    <span>Student: rahul@student.com / student123</span>
+                </div>
+            </div>
+
+            <div class="auth-panel">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-auth="admin-login">Admin</button>
+                    <button class="auth-tab" data-auth="student-login">Student</button>
+                    <button class="auth-tab" data-auth="register">Register</button>
+                    <button class="auth-tab" data-auth="forgot">Forgot</button>
+                </div>
+
+                <form id="admin-login" class="auth-form active">
+                    <h2>Admin Login</h2>
+                    <input name="email" type="email" placeholder="Email" value="admin@library.com" required>
+                    <input name="password" type="password" placeholder="Password" value="admin123" required>
+                    <button class="button primary" type="submit">Login as Admin</button>
+                </form>
+
+                <form id="student-login" class="auth-form">
+                    <h2>Student Login</h2>
+                    <input name="email" type="email" placeholder="Email" value="rahul@student.com" required>
+                    <input name="password" type="password" placeholder="Password" value="student123" required>
+                    <button class="button primary" type="submit">Login as Student</button>
+                </form>
+
+                <form id="register" class="auth-form">
+                    <h2>Student Registration</h2>
+                    <div class="form-grid">
+                        <input name="studentId" placeholder="Student ID" required>
+                        <input name="name" placeholder="Full name" required>
+                        <input name="email" type="email" placeholder="Email" required>
+                        <input name="phone" placeholder="Phone">
+                        <input name="course" placeholder="Course" required>
+                        <input name="semester" type="number" min="1" max="12" placeholder="Semester" required>
+                    </div>
+                    <input name="password" type="password" placeholder="Create password" required>
+                    <button class="button primary" type="submit">Create Student Account</button>
+                </form>
+
+                <form id="forgot" class="auth-form">
+                    <h2>Forgot Password</h2>
+                    <input name="email" type="email" placeholder="Registered email" required>
+                    <button class="button primary" type="submit">Generate Reset Token</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="app-shell" class="app-shell hidden">
+        <aside class="sidebar">
+            <div class="brand-row compact">
+                <div class="brand-mark">L</div>
+                <div>
+                    <h1>Library</h1>
+                    <p id="role-label">Dashboard</p>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-view="dashboard">Dashboard</button>
+                <button class="nav-tab" data-view="books">Books</button>
+                <button class="nav-tab admin-only" data-view="students">Students</button>
+                <button class="nav-tab admin-only" data-view="circulation">Issue / Return</button>
+                <button class="nav-tab student-only" data-view="my-library">My Library</button>
+                <button class="nav-tab" data-view="notifications">Notifications</button>
+                <button class="nav-tab admin-only" data-view="logs">Activity Logs</button>
+                <button class="nav-tab admin-only" data-view="reports">Reports</button>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <header class="navbar">
+                <div>
+                    <p class="eyebrow">Library Management System</p>
+                    <h2 id="view-title">Dashboard</h2>
+                </div>
+                <div class="nav-actions">
+                    <span id="user-pill" class="pill">Signed in</span>
+                    <button id="theme-toggle" class="button subtle">Dark Mode</button>
+                    <button id="logout-btn" class="button secondary">Logout</button>
+                </div>
+            </header>
+
+            <section id="dashboard" class="view active">
+                <div class="metrics-grid" id="metrics"></div>
+                <div class="split-grid">
+                    <section class="panel">
+                        <div class="panel-header"><h3>Overdue Alerts</h3></div>
+                        <div class="table-wrap"><table id="overdue-preview"></table></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-header"><h3>Recent Activity</h3></div>
+                        <div id="activity-preview" class="activity-list"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="books" class="view">
+                <section class="panel">
+                    <div class="panel-header">
+                        <h3>Book Management</h3>
+                        <div class="toolbar">
+                            <input id="book-search" type="search" placeholder="Search books">
+                            <input id="book-author" type="search" placeholder="Filter author">
+                            <select id="book-category"><option value="">All categories</option></select>
+                            <button id="book-search-btn" class="button secondary">Search</button>
+                            <button id="add-book-btn" class="button primary admin-only">Add Book</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap tall"><table id="books-table"></table></div>
+                    <div class="pagination">
+                        <button id="books-prev" class="button subtle">Previous</button>
+                        <span id="books-page">Page 1</span>
+                        <button id="books-next" class="button subtle">Next</button>
+                    </div>
+                </section>
+            </section>
+
+            <section id="students" class="view">
+                <section class="panel">
+                    <div class="panel-header">
+                        <h3>Student Management</h3>
+                        <div class="toolbar">
+                            <input id="student-search" type="search" placeholder="Search students">
+                            <button id="student-search-btn" class="button secondary">Search</button>
+                            <button id="add-student-btn" class="button primary">Add Student</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap tall"><table id="students-table"></table></div>
+                    <div class="pagination">
+                        <button id="students-prev" class="button subtle">Previous</button>
+                        <span id="students-page">Page 1</span>
+                        <button id="students-next" class="button subtle">Next</button>
+                    </div>
+                </section>
+            </section>
+
+            <section id="circulation" class="view">
+                <section class="panel">
+                    <div class="panel-header"><h3>Issue Book</h3></div>
+                    <form id="issue-form" class="inline-form">
+                        <label><span>Book ID</span><input name="bookId" type="number" min="1" required></label>
+                        <label><span>Student ID</span><input name="studentId" placeholder="STU1001" required></label>
+                        <button class="button primary" type="submit">Issue Book</button>
+                    </form>
+                </section>
+                <section class="panel">
+                    <div class="panel-header">
+                        <h3>Issued Books</h3>
+                        <select id="issue-status">
+                            <option value="">All</option>
+                            <option value="ISSUED">Issued</option>
+                            <option value="OVERDUE">Overdue</option>
+                            <option value="RETURNED">Returned</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap tall"><table id="issued-table"></table></div>
+                </section>
+            </section>
+
+            <section id="my-library" class="view">
+                <div class="split-grid">
+                    <section class="panel">
+                        <div class="panel-header"><h3>Borrowed Books</h3></div>
+                        <div class="table-wrap"><table id="borrowed-table"></table></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-header"><h3>Fine Status</h3></div>
+                        <div class="table-wrap"><table id="fine-table"></table></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="notifications" class="view">
+                <section class="panel">
+                    <div class="panel-header"><h3>Notifications</h3></div>
+                    <div id="notifications-list" class="activity-list"></div>
+                </section>
+            </section>
+
+            <section id="logs" class="view">
+                <section class="panel">
+                    <div class="panel-header"><h3>Activity Logs</h3></div>
+                    <div class="table-wrap tall"><table id="logs-table"></table></div>
+                </section>
+            </section>
+
+            <section id="reports" class="view">
+                <section class="panel report-panel">
+                    <div class="panel-header"><h3>Export Reports</h3></div>
+                    <div class="report-actions">
+                        <button id="export-books" class="button primary">Export Books CSV</button>
+                        <button id="export-students" class="button secondary">Export Students Excel</button>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Form</h3>
+                <button class="icon-button" data-close-modal>x</button>
+            </div>
+            <form id="modal-form" class="modal-form"></form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+</body>
+</html>

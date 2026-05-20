@@ -1,0 +1,6 @@
+out/
+target/
+reports/
+library.db
+*.class
+*.jar
